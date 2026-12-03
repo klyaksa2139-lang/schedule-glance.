@@ -17,9 +17,7 @@ jobs:
 
       - name: Unpack project
         run: |
-          unzip -o schedule-glance-browser-build.zip -d extracted
-          cp -a extracted/. .
-
+          unzip -o schedule-glance-browser-build-fixed.zip -d extracted
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
