@@ -18,6 +18,7 @@ jobs:
       - name: Unpack project
         run: |
           unzip -o schedule-glance-browser-build-fixed.zip -d extracted
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -30,10 +31,19 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle :app:assembleDebug
+        run: |
+          PROJECT_FILE=$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Gradle settings file not found in archive"
+            find extracted -maxdepth 4 -type f
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "Project directory: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: schedule-glance-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
